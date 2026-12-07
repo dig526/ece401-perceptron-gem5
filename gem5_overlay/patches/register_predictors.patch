@@ -1,0 +1,76 @@
+diff --git a/src/cpu/pred/BranchPredictor.py b/src/cpu/pred/BranchPredictor.py
+index 4ab5445..868c02c 100644
+--- a/src/cpu/pred/BranchPredictor.py
++++ b/src/cpu/pred/BranchPredictor.py
+@@ -351,6 +351,48 @@ class BiModeBP(ConditionalPredictor):
+     choiceCtrBits = Param.Unsigned(2, "Bits of choice counters")
+ 
+ 
++class PerceptronBP(ConditionalPredictor):
++    """Classic global-history perceptron predictor (Jimenez & Lin, HPCA
++    2001). Storage = numPerceptrons * (historyLength + 1) * weightBits."""
++
++    type = "PerceptronBP"
++    cxx_class = "gem5::branch_prediction::PerceptronBP"
++    cxx_header = "cpu/pred/perceptron.hh"
++
++    numPerceptrons = Param.Unsigned(128, "Number of perceptrons in the table")
++    historyLength = Param.Unsigned(
++        28, "Global history bits seen by each perceptron (1..64)"
++    )
++    weightBits = Param.Unsigned(
++        8, "Bits per signed weight (sign + magnitude, clipped symmetrically)"
++    )
++    threshold = Param.Int(
++        -1, "Training threshold theta; -1 selects floor(1.93*h + 14)"
++    )
++    uncondInHistory = Param.Bool(
++        True,
++        "Shift taken (1) into the global history for unconditional branches, "
++        "as the other gem5 global-history predictors do",
++    )
++
++
++class GshareCondBP(ConditionalPredictor):
++    """gshare on the ConditionalPredictor interface (paper baseline)."""
++
++    type = "GshareCondBP"
++    cxx_class = "gem5::branch_prediction::GshareCondBP"
++    cxx_header = "cpu/pred/gshare_cond.hh"
++
++    numEntries = Param.Unsigned(16384, "Counters in the table (power of 2)")
++    counterBits = Param.Unsigned(2, "Bits per counter")
++    historyBits = Param.Unsigned(
++        0, "Global history bits; 0 means log2(numEntries)"
++    )
++    uncondInHistory = Param.Bool(
++        True, "Shift taken into the history for unconditional branches"
++    )
++
++
+ class TAGEBase(SimObject):
+     type = "TAGEBase"
+     cxx_class = "gem5::branch_prediction::TAGEBase"
+diff --git a/src/cpu/pred/SConscript b/src/cpu/pred/SConscript
+index 05fa60b..2fd6541 100644
+--- a/src/cpu/pred/SConscript
++++ b/src/cpu/pred/SConscript
+@@ -61,7 +61,8 @@ SimObject('BranchPredictor.py',
+     'MultiperspectivePerceptronTAGE', 'MPP_StatisticalCorrector_64KB',
+     'MultiperspectivePerceptronTAGE64KB', 'MPP_TAGE_8KB',
+     'MPP_LoopPredictor_8KB', 'MPP_StatisticalCorrector_8KB',
+-    'MultiperspectivePerceptronTAGE8KB', 'GshareBP'],
++    'MultiperspectivePerceptronTAGE8KB', 'GshareBP',
++    'PerceptronBP', 'GshareCondBP'],
+     enums=['BranchType', 'TargetProvider'])
+ 
+ Source('bpred_unit.cc')
+@@ -88,6 +89,8 @@ Source('tage_sc_l.cc')
+ Source('tage_sc_l_8KB.cc')
+ Source('tage_sc_l_64KB.cc')
+ Source('gshare.cc')
++Source('perceptron.cc')
++Source('gshare_cond.cc')
+ Source('btb.cc')
+ Source('simple_btb.cc')
+ Source('multi_level_btb.cc')

@@ -1,0 +1,4 @@
+corr n=40000 dist=8 taken_b=20084 checksum=1402668
+xor n=150000 taken_c=74780 checksum=1572616
+qsort n=40000 sorted=1 checksum=2289348177255907384
+textscan n=300000 words=49999 numbers=6284 punct=31766 lines=4617 longest=9 checksum=50065274679

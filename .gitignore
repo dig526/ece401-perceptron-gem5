@@ -1,0 +1,8 @@
+# big / regenerable
+results/runs/
+workloads/bin/
+*.o
+a.out
+t
+__pycache__/
+*.pyc
