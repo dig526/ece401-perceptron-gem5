@@ -14,7 +14,6 @@ workloads/      corr, xor, qsort, textscan (C) and a Makefile
 scripts/        install, experiment runner, stats parser, plots, demo
 tests/          unit tests (g++) and functional tests (run in gem5)
 results/        results.csv (150 runs) and figures
-docs/           paper review, baseline description
 ```
 
 ## Setup
